@@ -26,3 +26,10 @@ class BenchmarkTests(unittest.TestCase):
             result = benchmark("http://localhost/v1", "test", {"name":"empty","prompt":"test"})
         self.assertIsNone(result["completion_tokens"])
         self.assertIsNone(result["end_to_end_tps"])
+
+    def test_tool_stream(self):
+        stream = io.BytesIO(b'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"name":"add","arguments":"{\\"a\\":2,"}}]}}]}\n' b'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\"b\\":3}"}}]}}]}\n')
+        from benchmark import CASES
+        case = next(c for c in CASES if c["name"] == "tool_calling")
+        with patch("benchmark.urllib.request.urlopen", return_value=stream):
+            self.assertTrue(benchmark("http://localhost/v1", "test", case)["passed"])
