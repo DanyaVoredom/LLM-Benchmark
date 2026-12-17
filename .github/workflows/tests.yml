@@ -10,6 +10,7 @@ jobs:
       matrix:
         python: ['3.10', '3.12']
     steps:
+      - run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
